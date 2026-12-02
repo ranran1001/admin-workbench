@@ -111,16 +111,16 @@
       </div></details></div></div><div class="panel"><div class="head"><h3>全部待办</h3><span class="tag" id="taskCount">0 条</span></div><p class="muted">已知信息直接入队；“待补充”可以在每条待办中填写。重要看实际影响，紧急看真实期限。</p><div id="allTasks"></div></div></div>
     </section>
     <section id="contracts" class="section">
-      <div class="panel"><h2>合同资料与到期节点</h2><p class="muted">档案序号与合同编号分别记录；到期日未知可以留空，补齐后才会计算提醒。金额等真实信息只保存在你自己的浏览器和已连接的个人云端，请按单位规定使用。</p>
+      <div class="panel"><h2>合同资料与到期节点</h2><p class="muted">按目录分别记录序号、合同编号、签订日期、执行日期、失效日期和服务费；到期日未知可以留空。备注中的保修、质保和服务期限需确认起算日期，再填写可核对的到期日。金额等真实信息只保存在你自己的浏览器和已连接的个人云端，请按单位规定使用。</p>
         <div class="formgrid">
           <label>档案序号<input id="cArchiveNo" placeholder="如：柜内序号"></label><label>合同编号<input id="cId" placeholder="如：HT-003"></label>
           <label>合同类型<input id="cType" placeholder="按实际目录填写"></label><label>合同名称<input id="cName" placeholder="如：设备维护合同"></label>
-          <label>合同相对方<input id="cParty" placeholder="签约单位／对方名称"></label><label>合同金额（选填）<input id="cAmount" placeholder="按原件填写，含币种"></label>
-          <label>签署日期<input id="cSigned" type="date"></label><label>生效日期<input id="cEffective" type="date"></label>
-          <label>到期日期<input id="cDue" type="date"></label><label>提前提醒天数<input id="cDays" type="number" min="0" value="30"></label>
+          <label>合同相对方<input id="cParty" placeholder="签约单位／对方名称"></label><label>金额／服务费（选填）<input id="cAmount" placeholder="按原件填写，含币种"></label>
+          <label>签订日期<input id="cSigned" type="date"></label><label>执行日期<input id="cExecution" type="date"></label><label>生效日期（如有）<input id="cEffective" type="date"></label>
+          <label>失效／到期日期<input id="cDue" type="date"></label><label>保修／质保到期日（确认后填）<input id="cWarrantyEnd" type="date"></label><label>提前提醒天数<input id="cDays" type="number" min="0" value="30"></label>
           <label>跟进人<input id="cOwner" placeholder="未明确可留空"></label><label>存放位置<input id="cLocation" placeholder="如：柜号／盒号／电子目录"></label>
-          <label>备注类型<select id="cRemarkType"><option value="">待选择</option><option>办理材料</option><option>履约节点</option><option>付款与开票</option><option>变更或补充协议</option><option>续签或终止</option><option>归档位置</option><option>其他</option></select></label>
-          <label class="span2">备注<textarea id="cRemark" placeholder="只记已确认的事实；有多个事项可在修改记录时补充"></textarea></label>
+          <label>备注类型<select id="cRemarkType"><option value="">待选择</option><option>保修与质保</option><option>维护服务期限</option><option>使用范围</option><option>资料存放</option><option>关联记录</option><option>到期归档</option><option>履约差异</option><option>办理材料</option><option>履约节点</option><option>付款与开票</option><option>变更或补充协议</option><option>续签或终止</option><option>归档位置</option><option>其他</option></select></label>
+          <label class="span2">备注<textarea id="cRemark" placeholder="如：验收后质保两年；验收日未确认时先保留原话"></textarea></label><p class="muted span2">备注可保留保修起算条件、使用范围、存放位置等原话。只有确认实际到期日后，才填写保修／质保到期日并触发提醒；不会由“竣工后两年”等描述猜日期。</p>
           <label class="span2">跟进事项<input id="cNext" placeholder="如：联系对方确认是否续签（可留空）"></label>
         </div><div class="actions"><button class="primary" id="addContract">新增合同记录</button></div>
       </div>
@@ -229,6 +229,7 @@
   let syncReady=false,db;try{db=JSON.parse(localStorage.getItem(key))||sample()}catch{db=sample()}const persist=()=>{localStorage.setItem(key,JSON.stringify(db));if(syncReady)markLocalChange()};if(!Array.isArray(db.guides)){db.guides=guideExamples();persist()}if(!Array.isArray(db.writingSamples)){db.writingSamples=writingExamples();persist()}if(!Array.isArray(db.procurements)){db.procurements=[];persist()}if(!Array.isArray(db.documents)){db.documents=[];persist()}
   const $=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const diff=s=>Math.ceil((new Date(s+'T12:00:00')-new Date(day()+'T12:00:00'))/86400000);
+  const remarkKind=s=>/保修|质保/.test(s)?'保修与质保':/维护服务期限|服务期限|维保/.test(s)?'维护服务期限':/过期|归档|最下面/.test(s)?'到期归档':/报告盒|监测盒|存放|文件盒|移至/.test(s)?'资料存放':/实际.*(比|少|多)|报备.*(比|少|多)/.test(s)?'履约差异':/使用范围|安装|覆盖范围/.test(s)?'使用范围':/一起|关联/.test(s)?'关联记录':'原表备注';
   const status=(due,days=0,done=false)=>done?['已完成','tag']:diff(due)<0?['已逾期','tag danger']:diff(due)===0?['今天到期','tag danger']:diff(due)<=days?['进入提醒窗口','tag warn']:['正常','tag'];
   const toast=s=>{let n=$('toast');n.textContent=s;n.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>n.style.display='none',3300)};
   const captureDraftKey='admin-workbench-capture-draft-v1';
@@ -240,7 +241,7 @@
   const notificationSupported=()=>('Notification' in window)&&window.isSecureContext;
   const dueItems=()=>[
     ...db.tasks.filter(t=>!t.done&&t.due&&diff(t.due)<=0).map(t=>({kind:'待办',id:t.id,name:t.title})),
-    ...db.contracts.filter(c=>!c.done&&c.due&&diff(c.due)<=Number(c.days)).map(c=>({kind:'合同',id:c.id,name:c.name})),
+    ...db.contracts.flatMap(c=>c.done?[]:[c.due&&diff(c.due)<=Number(c.days)?{kind:'合同',id:c.id,name:c.name}:null,c.warrantyEnd&&diff(c.warrantyEnd)<=Number(c.days)?{kind:'保修质保',id:c.id,name:c.name}:null].filter(Boolean)),
     ...db.guides.filter(g=>g.due&&Number.isFinite(diff(g.due))&&diff(g.due)<=Number(g.days)).map(g=>({kind:'流程',id:g.id,name:g.title}))
   ];
   function notificationStatus(){
@@ -274,6 +275,7 @@
       events.push(['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART:'+stamp,'DTEND:'+date.replace(/-/g,'')+'T093000','SUMMARY:'+escape('提效工作台｜'+kind+'｜'+name),'DESCRIPTION:'+escape(details),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:提效工作台到期事项','TRIGGER:PT0M','END:VALARM','END:VEVENT'].map(fold).join('\r\n'))
     };
     for(let t of db.tasks)if(!t.done&&t.due)add('待办',t.id,t.title,t.due,'截止：'+t.due+(t.reportTo?'；汇报领导：'+t.reportTo:'')+(t.collaboration?'；协作：'+t.collaboration:''));
+    for(let c of db.contracts)if(!c.done&&c.warrantyEnd&&c.warrantyEnd>=today){let d=new Date(c.warrantyEnd+'T12:00:00');d.setDate(d.getDate()-Math.max(0,Number(c.days)||0));let start=d.toLocaleDateString('en-CA');add('保修质保',c.id,c.name,start<today?today:start,'保修／质保到期：'+c.warrantyEnd)}
     for(let c of db.contracts)if(!c.done&&c.due&&c.due>=today){let d=new Date(c.due+'T12:00:00');d.setDate(d.getDate()-Math.max(0,Number(c.days)||0));let start=d.toLocaleDateString('en-CA');add('合同',c.id,c.name,start<today?today:start,'到期：'+c.due+'；下一步：'+(c.next||'待明确'))}
     for(let g of db.guides)if(g.due&&g.due>=today){let d=new Date(g.due+'T12:00:00');d.setDate(d.getDate()-Math.max(0,Number(g.days)||0));let start=d.toLocaleDateString('en-CA');add('流程',g.id,g.title,start<today?today:start,'到期：'+g.due)}
     return {content:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Admin Workbench//Reminder//ZH','CALSCALE:GREGORIAN',...events,'END:VCALENDAR'].join('\r\n')+'\r\n',count:events.length}
@@ -286,7 +288,7 @@
   const quadrantLabel=t=>t.important==null?'重要程度待补充'+(priority(t).urgent?' · 紧急':''):!t.due&&t.urgent==null?'紧急程度待补充':['重要且紧急 · 先处理','','重要不紧急 · 排进计划','紧急不重要 · 协调处理','','不紧急不重要 · 待评估'][quadrant(t)];
   const taskOrder=(a,b)=>Number(a.done)-Number(b.done)||quadrant(a)-quadrant(b)||(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31');
   function render(){
-    const active=db.tasks.filter(t=>!t.done),alerts=db.contracts.filter(c=>!c.done&&c.due&&diff(c.due)<=Number(c.days)),guideAlerts=db.guides.filter(g=>g.due&&Number.isFinite(diff(g.due))&&diff(g.due)<=Number(g.days));
+    const active=db.tasks.filter(t=>!t.done),alerts=db.contracts.flatMap(c=>c.done?[]:[c.due&&diff(c.due)<=Number(c.days)?{...c,alertKind:'合同到期'}:null,c.warrantyEnd&&diff(c.warrantyEnd)<=Number(c.days)?{...c,due:c.warrantyEnd,alertKind:'保修质保到期'}:null].filter(Boolean)),guideAlerts=db.guides.filter(g=>g.due&&Number.isFinite(diff(g.due))&&diff(g.due)<=Number(g.days));
     $('todayText').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date());
     $('heroCount').textContent=$('statOpen').textContent=active.length;$('statUrgent').textContent=active.filter(t=>priority(t).urgent).length;
     $('statContract').textContent=alerts.length;$('statStock').textContent=new Set(db.stock.map(s=>s.name+'|'+(s.unit||'件'))).size;$('taskCount').textContent=db.tasks.length+' 条';
@@ -303,12 +305,12 @@
     };
     $('allTasks').innerHTML=db.tasks.length?db.tasks.slice().sort(taskOrder).map(taskHTML).join(''):'<div class="empty">还没有待办。先把一件事记下来吧。</div>';
     $('homeTasks').innerHTML=active.length?active.slice().sort(taskOrder).slice(0,4).map(taskHTML).join(''):'<div class="empty">今天的队列已经清空。</div>';
-    $('homeAlerts').innerHTML=alerts.length?alerts.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(c=>'<div class="item"><div><b>'+safe(c.name)+'</b><p>'+safe(c.id)+' · 到期 '+safe(c.due)+'</p></div><span class="'+status(c.due,c.days)[1]+'">'+status(c.due,c.days)[0]+'</span></div>').join(''):'<div class="empty">暂时没有进入提醒窗口的合同。</div>';
+    $('homeAlerts').innerHTML=alerts.length?alerts.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(c=>'<div class="item"><div><b>'+safe(c.name)+'</b><p>'+safe(c.alertKind||'合同到期')+' · '+safe(c.id)+' · 到期 '+safe(c.due)+'</p></div><span class="'+status(c.due,c.days)[1]+'">'+status(c.due,c.days)[0]+'</span></div>').join(''):'<div class="empty">暂时没有进入提醒窗口的合同。</div>';
     if(guideAlerts.length)$('homeAlerts').innerHTML+=guideAlerts.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(g=>'<div class="item"><div><b>'+safe(g.title)+'</b><p>流程提醒 · 到期 '+safe(g.due)+' · '+safe(g.contact||'待指定联系人')+'</p></div><span class="'+status(g.due,g.days)[1]+'">'+status(g.due,g.days)[0]+'</span></div>').join('');
-    $('contractRows').innerHTML=db.contracts.slice().sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')).map(c=>{
+    $('contractRows').innerHTML=db.contracts.slice().sort((a,b)=>([a.due,a.warrantyEnd].filter(Boolean).sort()[0]||'9999-12-31').localeCompare([b.due,b.warrantyEnd].filter(Boolean).sort()[0]||'9999-12-31')).map(c=>{
       let input=(label,name,value,type='text')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+safe(value||'')+'"></label>';
-      let fields=input('档案序号','archiveNo',c.archiveNo)+input('合同编号','id',c.id)+input('合同类型','type',c.type)+input('合同名称','name',c.name)+input('合同相对方','party',c.party)+input('合同金额','amount',c.amount)+input('签署日期','signed',c.signed,'date')+input('生效日期','effective',c.effective,'date')+input('到期日期','due',c.due,'date')+input('提前提醒天数','days',c.days,'number')+input('跟进人','owner',c.owner)+input('存放位置','location',c.location)+input('备注类型','remarkType',c.remarkType)+input('跟进事项','next',c.next);
-      return '<tr><td data-label="序号／编号／名称">'+safe(c.archiveNo||'—')+' / '+safe(c.id)+'<br>'+safe(c.name)+'</td><td data-label="类型">'+safe(c.type||'待补充')+'</td><td data-label="到期日">'+safe(c.due||'待补充')+'</td><td data-label="提醒状态"><span class="'+(c.due?status(c.due,c.days,c.done)[1]:'tag warn')+'">'+(c.due?status(c.due,c.days,c.done)[0]:'待补充到期日')+'</span></td><td data-label="跟进人与备注">'+safe(c.owner||'待指定')+'<br><span class="muted">'+safe(c.remarkType||'')+(c.remark?' · '+safe(c.remark):'')+'</span></td><td data-label="操作"><button class="ghost tiny" data-contract="'+safe(c.id)+'">'+(c.done?'恢复跟进':'标记已处理')+'</button><details class="contract-edit"><summary>查看／修改资料</summary><form data-edit-contract="'+safe(c.id)+'"><div class="formgrid">'+fields+'<label class="span2">备注<textarea name="remark">'+safe(c.remark||'')+'</textarea></label></div><button class="soft" type="submit">保存资料</button></form>'+(c.sourceFields?'<details class="source-fields"><summary>查看原表全部字段</summary>'+Object.entries(c.sourceFields).map(([k,v])=>'<p><b>'+safe(k)+'</b>：'+safe(v)+'</p>').join('')+'</details>':'')+'</details></td></tr>'
+      let fields=input('档案序号','archiveNo',c.archiveNo)+input('合同编号','id',c.id)+input('合同类型','type',c.type)+input('合同名称','name',c.name)+input('合同相对方','party',c.party)+input('合同金额','amount',c.amount)+input('签订日期','signed',c.signed,'date')+input('执行日期','execution',c.execution,'date')+input('生效日期','effective',c.effective,'date')+input('失效／到期日期','due',c.due,'date')+input('保修／质保到期日','warrantyEnd',c.warrantyEnd,'date')+input('提前提醒天数','days',c.days,'number')+input('跟进人','owner',c.owner)+input('存放位置','location',c.location)+input('备注类型','remarkType',c.remarkType)+input('跟进事项','next',c.next);
+      return '<tr><td data-label="序号／编号／名称">'+safe(c.archiveNo||'—')+' / '+safe(c.id)+'<br>'+safe(c.name)+'</td><td data-label="类型">'+safe(c.type||'待补充')+'</td><td data-label="到期日">'+safe(c.due||'待补充')+(c.warrantyEnd?'<br>保修／质保：'+safe(c.warrantyEnd):'')+'</td><td data-label="提醒状态"><span class="'+(c.due||c.warrantyEnd?status([c.due,c.warrantyEnd].filter(Boolean).sort()[0],c.days,c.done)[1]:'tag warn')+'">'+(c.due||c.warrantyEnd?status([c.due,c.warrantyEnd].filter(Boolean).sort()[0],c.days,c.done)[0]:'待补充到期日')+'</span></td><td data-label="跟进人与备注">'+safe(c.owner||'待指定')+'<br><span class="muted">'+safe(c.remarkType||remarkKind(c.remark||''))+(c.remark?' · '+safe(c.remark):'')+(c.warrantyEnd?' · 保修／质保到期 '+safe(c.warrantyEnd):'')+'</span></td><td data-label="操作"><button class="ghost tiny" data-contract="'+safe(c.id)+'">'+(c.done?'恢复跟进':'标记已处理')+'</button><details class="contract-edit"><summary>查看／修改资料</summary><form data-edit-contract="'+safe(c.id)+'"><div class="formgrid">'+fields+'<label class="span2">备注<textarea name="remark">'+safe(c.remark||'')+'</textarea></label></div><button class="soft" type="submit">保存资料</button></form>'+(c.sourceFields?'<details class="source-fields"><summary>查看原表全部字段</summary>'+Object.entries(c.sourceFields).map(([k,v])=>'<p><b>'+safe(k)+'</b>：'+safe(v)+'</p>').join('')+'</details>':'')+'</details></td></tr>'
     }).join('');
     const balances=new Map();for(const s of db.stock){let k=JSON.stringify([s.name,s.unit||'件']);balances.set(k,(balances.get(k)||0)+(s.type==='in'?Number(s.qty):-Number(s.qty)))}
     $('stockSummary').innerHTML=balances.size?[...balances].map(([k,q])=>{let [n,u]=JSON.parse(k);return '<div class="item"><b>'+safe(n)+'</b><span class="'+(q<0?'tag danger':'tag')+'">'+q+' '+safe(u)+'</span></div>'}).join(''):'<div class="empty">还没有用品记录。</div>';
@@ -430,16 +432,16 @@
     let id=$('cId').value.trim(),name=$('cName').value.trim(),due=$('cDue').value;
     if(!id||!name)return toast('请填写合同编号和名称；到期日未知可留空');
     if(db.contracts.some(c=>c.id===id))return toast('合同编号已存在');
-    db.contracts.push({id,name,due,archiveNo:$('cArchiveNo').value.trim(),type:$('cType').value.trim(),party:$('cParty').value.trim(),amount:$('cAmount').value.trim(),signed:$('cSigned').value,effective:$('cEffective').value,days:Math.max(0,Number($('cDays').value)||0),owner:$('cOwner').value.trim(),location:$('cLocation').value.trim(),remarkType:$('cRemarkType').value,remark:$('cRemark').value.trim(),next:$('cNext').value.trim(),done:false});
-    persist();render();['cId','cName','cArchiveNo','cType','cParty','cAmount','cSigned','cEffective','cDue','cOwner','cLocation','cRemarkType','cRemark','cNext'].forEach(i=>$(i).value='');toast('合同资料已保存');
+    db.contracts.push({id,name,due,archiveNo:$('cArchiveNo').value.trim(),type:$('cType').value.trim(),party:$('cParty').value.trim(),amount:$('cAmount').value.trim(),signed:$('cSigned').value,execution:$('cExecution').value,effective:$('cEffective').value,warrantyEnd:$('cWarrantyEnd').value,days:Math.max(0,Number($('cDays').value)||0),owner:$('cOwner').value.trim(),location:$('cLocation').value.trim(),remarkType:$('cRemarkType').value,remark:$('cRemark').value.trim(),next:$('cNext').value.trim(),done:false});
+    persist();render();['cId','cName','cArchiveNo','cType','cParty','cAmount','cSigned','cExecution','cEffective','cDue','cWarrantyEnd','cOwner','cLocation','cRemarkType','cRemark','cNext'].forEach(i=>$(i).value='');toast('合同资料已保存');
   };
   document.addEventListener('submit',e=>{
     let form=e.target.closest('[data-edit-contract]');if(!form)return;e.preventDefault();
     let c=db.contracts.find(x=>x.id===form.dataset.editContract);if(!c)return;
     let v=new FormData(form),id=String(v.get('id')||'').trim(),name=String(v.get('name')||'').trim(),due=String(v.get('due')||''),days=Number(v.get('days'));
-    if(!id||!name||!validDate(due)||!Number.isInteger(days)||days<0)return toast('请检查编号、名称、到期日和提醒天数');
+    if(!id||!name||!validDate(due)||!validDate(String(v.get('warrantyEnd')||''))||!Number.isInteger(days)||days<0)return toast('请检查编号、名称、到期日和提醒天数');
     if(id!==c.id&&db.contracts.some(x=>x.id===id))return toast('新合同编号已存在');
-    Object.assign(c,{id,name,due,days,archiveNo:String(v.get('archiveNo')||'').trim(),type:String(v.get('type')||'').trim(),party:String(v.get('party')||'').trim(),amount:String(v.get('amount')||'').trim(),signed:String(v.get('signed')||''),effective:String(v.get('effective')||''),owner:String(v.get('owner')||'').trim(),location:String(v.get('location')||'').trim(),remarkType:String(v.get('remarkType')||'').trim(),remark:String(v.get('remark')||'').trim(),next:String(v.get('next')||'').trim()});persist();render();toast('合同资料已更新');
+    Object.assign(c,{id,name,due,days,archiveNo:String(v.get('archiveNo')||'').trim(),type:String(v.get('type')||'').trim(),party:String(v.get('party')||'').trim(),amount:String(v.get('amount')||'').trim(),signed:String(v.get('signed')||''),execution:String(v.get('execution')||''),effective:String(v.get('effective')||''),warrantyEnd:String(v.get('warrantyEnd')||''),owner:String(v.get('owner')||'').trim(),location:String(v.get('location')||'').trim(),remarkType:String(v.get('remarkType')||'').trim(),remark:String(v.get('remark')||'').trim(),next:String(v.get('next')||'').trim()});persist();render();toast('合同资料已更新');
   });
   $('sDate').value=day();$('addStock').onclick=()=>{let name=$('sName').value.trim(),unit=$('sUnit').value.trim(),qty=Number($('sQty').value),type=$('sType').value;if(!name||!unit||!Number.isInteger(qty)||qty<=0||!$('sDate').value)return toast('请填写用品名称、单位、正整数数量和日期');let bal=db.stock.filter(s=>s.name===name&&(s.unit||'件')===unit).reduce((n,s)=>n+(s.type==='in'?Number(s.qty):-Number(s.qty)),0);if(type==='out'&&qty>bal)return toast('领用数量不能超过当前库存 '+bal+' '+unit);db.stock.push({id:'S-'+Date.now(),name,type,qty,unit,person:$('sPerson').value.trim()||'未记录',date:$('sDate').value,note:$('sNote').value.trim()});persist();render();['sName','sQty','sPerson','sNote'].forEach(i=>$(i).value='');toast('流水已登记')};
   // Procurement quotes are saved with their demand; every accepted receipt creates one stock entry.
@@ -601,7 +603,7 @@
     if(button.dataset.exampleEdit){editingSample=id;$('wSampleName').value=entry.title;$('wSampleType').value=entry.type;$('wSampleText').value=entry.body;$('wSampleName').focus()}
     if(button.dataset.exampleDelete&&confirm('删除例文“'+entry.title+'”？')){db.writingSamples=db.writingSamples.filter(x=>x.id!==id);persist();renderWriting()}
   };
-  const cols={tasks:['id','title','due','reportTo','collaboration','done','important','urgent','owner','next'],contracts:['id','name','type','archiveNo','party','amount','signed','effective','due','days','owner','location','remarkType','remark','next','done'],stock:['id','name','type','qty','person','date','note','unit'],guides:['id','category','title','steps','reason','contact','phone','location','materials','due','days']};
+  const cols={tasks:['id','title','due','reportTo','collaboration','done','important','urgent','owner','next'],contracts:['id','name','type','archiveNo','party','amount','signed','execution','effective','due','warrantyEnd','days','owner','location','remarkType','remark','next','done'],stock:['id','name','type','qty','person','date','note','unit'],guides:['id','category','title','steps','reason','contact','phone','location','materials','due','days']};
   const csvField=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   function exportCSV(type){let rows=[cols[type].join(','),...db[type].map(row=>cols[type].map(k=>csvField(row[k])).join(','))];let blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=({tasks:'提效待办',contracts:'合同节点',stock:'用品流水',guides:'流程提示'})[type]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
   function parseCSV(text){text=text.replace(/^\ufeff/,'');let records=[],row=[],field='',quotes=false;for(let i=0;i<text.length;i++){let c=text[i];if(quotes){if(c==='"'&&text[i+1]==='"'){field+='"';i++}else if(c==='"')quotes=false;else field+=c}else if(c==='"')quotes=true;else if(c===','){row.push(field);field=''}else if(c==='\n'){row.push(field.replace(/\r$/,''));records.push(row);row=[];field=''}else field+=c}if(field||row.length){row.push(field.replace(/\r$/,''));records.push(row)}return records.filter(r=>r.some(x=>x.trim()))}
@@ -715,9 +717,9 @@ let pending=null;
   let hubDraft=null;
   const hubStatus=s=>$('hubStatus').textContent=s;
   const hubAliases={
-    archiveNo:['档案序号','序号','档号','编号序号'],id:['合同编号','协议编号','合同号','文件编号'],name:['合同名称','文件名称','合同标题','名称','文件名'],type:['合同类型','类型','类别','文件类别'],party:['合同相对方','签约单位','对方单位','甲方','乙方','合作方'],amount:['合同金额','金额','总金额','价款'],signed:['签订日期','签署日期','签约日期'],effective:['生效日期','开始日期','合同起始日'],due:['到期日期','到期日','终止日期','截止日期','合同结束日'],owner:['责任人','经办人','负责人'],location:['存放位置','档案位置','柜号','盒号'],remark:['备注','说明','备注说明']
+    archiveNo:['档案序号','序号','档号','编号序号'],id:['合同编号','协议编号','合同号','文件编号','编号'],name:['合同名称','文件名称','合同标题','名称','文件名'],type:['合同类型','类型','类别','文件类别'],party:['合同相对方','签约单位','对方单位','甲方','乙方','合作方'],amount:['合同金额','金额','总金额','价款','服务费','服务费（元）','服务费(元)'],signed:['签订日期','签署日期','签约日期'],execution:['执行日期','履行日期'],warrantyEnd:['保修到期日','质保到期日','保修质保到期日'],effective:['生效日期','开始日期','合同起始日'],due:['到期日期','到期日','终止日期','截止日期','合同结束日','失效日期'],owner:['责任人','经办人','负责人'],location:['存放位置','档案位置','柜号','盒号'],remark:['备注','说明','备注说明']
   };
-  const hubFields=[['archiveNo','档案序号'],['id','合同编号'],['name','合同名称'],['type','合同类型'],['party','合同相对方'],['amount','合同金额'],['signed','签署日期'],['effective','生效日期'],['due','到期日期'],['owner','跟进人'],['location','存放位置'],['remark','备注']];
+  const hubFields=[['archiveNo','档案序号'],['id','合同编号'],['name','合同名称'],['type','合同类型'],['party','合同相对方'],['amount','合同金额'],['signed','签订日期'],['execution','执行日期'],['effective','生效日期'],['due','失效日期／到期日期'],['warrantyEnd','保修／质保到期日'],['owner','跟进人'],['location','存放位置'],['remark','备注']];
   function hubDate(raw){
     let value=String(raw??'').trim();if(!value)return '';
     let m=value.match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
@@ -800,8 +802,8 @@ let pending=null;
       let originalContractNo=field('id'),id=originalContractNo||'IMP-'+Date.now()+'-'+i;
       if(seen.has(id)){let suffix=2;while(seen.has(id+'-'+suffix))suffix++;id=id+'-'+suffix;renamed++}seen.add(id);
       let name=field('name')||'原表第 '+(i+1)+' 行（名称待核对）';
-      let due=hubDate(field('due'));if(field('due')&&!due)invalidDates++;
-      records.push({id,name,type:field('type'),archiveNo:field('archiveNo'),party:field('party'),amount:field('amount'),signed:hubDate(field('signed')),effective:hubDate(field('effective')),due,days:30,owner:field('owner'),location:field('location'),remarkType:'原表备注',remark:field('remark'),next:'',done:false,sourceName:hubDraft.name,sourceSheet:sheet,sourceRow:i,originalContractNo,sourceFields:Object.fromEntries(headers.map((h,j)=>[h+(headers.indexOf(h)===j?'':'［'+(j+1)+'］'),String(row[j]??'')]))});count++;
+      let due=hubDate(field('due'));if(field('due')&&!due)invalidDates++;if(field('warrantyEnd')&&!hubDate(field('warrantyEnd')))invalidDates++;
+      records.push({id,name,type:field('type'),archiveNo:field('archiveNo'),party:field('party'),amount:field('amount'),signed:hubDate(field('signed')),execution:hubDate(field('execution')),effective:hubDate(field('effective')),warrantyEnd:hubDate(field('warrantyEnd')),due,days:30,owner:field('owner'),location:field('location'),remarkType:remarkKind(field('remark')),remark:field('remark'),next:'',done:false,sourceName:hubDraft.name,sourceSheet:sheet,sourceRow:i,originalContractNo,sourceFields:Object.fromEntries(headers.map((h,j)=>[h+(headers.indexOf(h)===j?'':'［'+(j+1)+'］'),String(row[j]??'')]))});count++;
     }
     if(!records.length)return hubStatus('没有可导入的合同名称，请调整列对应关系');
     try{db.contracts.push(...records);persist();render()}catch(e){db.contracts.splice(-records.length);return hubStatus('保存失败，请先备份或减少导入行数')}
@@ -815,7 +817,7 @@ let pending=null;
   function hubExportRecords(){
     if($('hubExportSet').value==='documents')return db.documents.flatMap(d=>Array.from({length:Math.max(1,Math.ceil(d.text.length/30000))},(_,i)=>({文件名:d.name,格式:d.type,导入日期:d.added,段号:i+1,提取文字:d.text.slice(i*30000,(i+1)*30000)})));
     return db.contracts.map(c=>({
-      档案序号:c.archiveNo||'',合同编号:c.id,合同名称:c.name,合同类型:c.type||'',合同相对方:c.party||'',合同金额:c.amount||'',签署日期:c.signed||'',生效日期:c.effective||'',到期日期:c.due||'',提前提醒天数:c.days??'',跟进人:c.owner||'',存放位置:c.location||'',备注类型:c.remarkType||'',备注:c.remark||'',跟进事项:c.next||'',处理状态:c.done?'已处理':'跟进中',来源文件:c.sourceName||'',来源工作表:c.sourceSheet||'',
+      档案序号:c.archiveNo||'',合同编号:c.id,合同名称:c.name,合同类型:c.type||'',合同相对方:c.party||'',合同金额:c.amount||'',签订日期:c.signed||'',执行日期:c.execution||'',生效日期:c.effective||'',失效日期:c.due||'',保修质保到期日:c.warrantyEnd||'',提前提醒天数:c.days??'',跟进人:c.owner||'',存放位置:c.location||'',备注类型:c.remarkType||'',备注:c.remark||'',跟进事项:c.next||'',处理状态:c.done?'已处理':'跟进中',来源文件:c.sourceName||'',来源工作表:c.sourceSheet||'',
       ...Object.fromEntries(Object.entries(c.sourceFields||{}).map(([k,v])=>['原表｜'+k,v]))
     }))
   }
