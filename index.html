@@ -28,6 +28,8 @@
     @media(max-width:920px){.side{overflow:visible;max-height:none}.nav{flex:auto;overflow-x:auto}.nav button{white-space:nowrap}.brand-sub,.side-foot{display:none}}
     .purchase-item{border:1px solid var(--line);background:#fff;border-radius:14px;padding:17px;margin:13px 0}.purchase-item summary{cursor:pointer;font-weight:700}.purchase-item .tablewrap{margin-top:15px}.purchase-item table{min-width:920px}.purchase-item td{white-space:normal;min-width:80px}.purchase-item td a{overflow-wrap:anywhere;color:var(--teal)}.purchase-sub{padding:10px 0;border-top:1px solid var(--line);font-size:13px}.purchase-sub:first-child{border-top:0}.purchase-item .formgrid{margin-top:12px}.purchase-item label textarea{min-height:70px}
     .priority-choice{display:flex!important;grid-template-columns:none!important;align-items:center;gap:9px;font-size:14px!important;color:var(--ink)!important}.priority-choice input{width:auto!important;accent-color:var(--teal)}.priority-item{align-items:flex-start}.priority-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.priority-actions .ghost[aria-pressed="true"]{border-color:var(--teal);color:var(--teal)}.priority-side{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}@media(max-width:700px){.priority-item{display:block}.priority-side{justify-content:flex-start;margin-top:8px}.priority-actions .tiny{font-size:14px}}
+    .capture-example{background:#eff7f2;border:1px solid #d6e7d9;border-radius:12px;padding:14px;margin:12px 0 16px;line-height:1.65}.capture-example p{margin:8px 0;color:var(--ink);overflow-wrap:anywhere}.capture-example small{display:block;margin-top:8px;color:var(--muted);font-size:13px}.capture-keys{display:flex;gap:7px;flex-wrap:wrap}.capture-keys b{font-size:13px;color:#315c47;background:white;padding:3px 8px;border-radius:6px}.capture-label{display:block;font-size:15px;font-weight:700;margin:12px 0 7px}.capture-panel textarea{min-height:126px;line-height:1.6;font-size:16px}.capture-panel .primary{min-height:46px}.task-edit{width:100%;margin-top:10px}.task-edit summary{cursor:pointer;color:var(--teal);font-size:14px;font-weight:700;padding:6px 0}.task-edit form{margin:8px 0 4px}.task-edit label{font-size:14px}.task-edit .actions{margin-top:10px}.task-edit input,.task-edit select{font-size:16px}.task-missing{color:#9c6420;font-weight:700}.priority-item>div:first-child{flex:1;min-width:0}
+    @media(max-width:700px){.capture-example{padding:13px;margin:10px 0 14px}.capture-panel textarea{min-height:158px;width:100%;box-sizing:border-box}.capture-panel .actions{display:block}.capture-panel .primary{width:100%;font-size:16px}.task-edit summary{min-height:42px;display:flex;align-items:center}.task-edit form{width:100%}.priority-side{justify-content:flex-start}}
     /* Phone layout: readable controls and stacked records instead of zooming or sideways scrolling. */
     @media(max-width:700px){
       html,body,.shell{max-width:100%;overflow-x:clip}
@@ -77,13 +79,19 @@
     <div class="banner">数据会先保存在当前浏览器；配置云端并登录后才能多设备同步。请留意同步页面的状态，显示“已同步”才表示云端保存成功。到期浏览器通知仍需打开网页。公开网页请勿录入未经许可的敏感资料。</div>
     <section id="home" class="section active">
       <div class="hero"><div><span class="eyebrow">ONE INBOX · CLEAR NEXT STEP</span><h2>接住琐事，追到结果。</h2><p>一句话收进临时交代；合同按日期进入提醒窗口；用品从购入到领用有据可查。<strong>所有事项都能回到今天的工作队列。</strong></p><button class="soft" data-goto="inbox">立即记一件事 →</button></div><div class="hero-stat"><b id="heroCount">0</b><span>件事项等待跟进</span></div></div>
-      <div class="grid"><div class="card"><small>待处理事项</small><b id="statOpen">0</b><em>明确下一步</em></div><div class="card"><small>今天／已逾期</small><b id="statUrgent">0</b><em>优先处理</em></div><div class="card"><small>合同提醒</small><b id="statContract">0</b><em>进入提前提醒窗口</em></div><div class="card"><small>用品种类</small><b id="statStock">0</b><em>采购与领用留痕</em></div></div>
+      <div class="grid"><div class="card"><small>待处理事项</small><b id="statOpen">0</b><em>明确下一步</em></div><div class="card"><small>需立即处理</small><b id="statUrgent">0</b><em>含今天到期及已逾期</em></div><div class="card"><small>合同提醒</small><b id="statContract">0</b><em>进入提前提醒窗口</em></div><div class="card"><small>用品种类</small><b id="statStock">0</b><em>采购与领用留痕</em></div></div>
       <div class="cols"><div class="panel"><div class="head"><h3>我的工作队列</h3><button class="ghost tiny" data-goto="inbox">全部事项 →</button></div><div id="homeTasks"></div></div><div class="panel"><div class="head"><h3>近期节点</h3><button class="ghost tiny" data-goto="contracts">合同台账 →</button></div><div id="homeAlerts"></div></div></div>
       <div class="panel"><h3>到期通知</h3><p class="muted">开启后，网页打开期间每日通知一次进入提醒期的待办、合同与流程；关闭网页后不会推送。下载日历文件并导入设备日历，可以交由日历应用在网页关闭时提醒。日历文件包含事项名称，请妥善保存。</p><div class="actions"><button class="soft" id="notifyBtn">开启浏览器通知</button><button class="ghost" id="calendarBtn">下载到期日历 .ics</button><span class="muted" id="notifyState"></span></div></div>
-      <div class="panel"><div class="head"><h3>从记录到完成</h3><small>按步骤使用</small></div><div class="muted">输入交代 → 核对解析出的日期 → 放进待办 → 到期在工作队列提示 → 完成后留痕。手机可使用系统键盘自带的语音输入。</div></div>
+      <div class="panel"><div class="head"><h3>从记录到完成</h3><small>按步骤使用</small></div><div class="muted">一句话输入交代 → 自动提取已知信息并入队 → 缺少的内容标待补充 → 到期提示并跟进。手机可使用系统键盘自带的语音输入。</div></div>
     </section>
     <section id="inbox" class="section">
-      <div class="cols"><div><div class="panel"><h2>先记下来，再整理</h2><p class="muted">试着输入：“领导让我明天联系供应商，确认打印纸报价”。输入会暂存在本机；要让电脑也看到，请核对日期并点「加入工作队列」，等待「已同步」。</p><textarea id="capture" aria-label="随手记录" placeholder="例如：周五前联系供应商，确认会议物料报价"></textarea><div class="muted" id="captureStatus">尚未输入；本机草稿不会自动成为待办</div><div class="actions"><button class="primary" id="parseBtn">整理成待办</button></div></div><div class="panel" id="draftPanel" hidden><div class="head"><h3>请核对，再保存</h3><span class="tag warn">等待确认</span></div><div class="formgrid"><label class="span2">事项<input id="draftTitle"></label><label>截止日期<input type="date" id="draftDue"></label><label>负责人<input id="draftOwner" placeholder="例如：我"></label><label class="span2">下一步动作<input id="draftNext" placeholder="例如：联系供应商确认报价"></label><label class="priority-choice"><input type="checkbox" id="draftImportant">重要：影响关键结果、合同风险或他人工作</label><label class="priority-choice"><input type="checkbox" id="draftUrgent">需立即处理：即使尚无明确截止日期</label></div><p class="muted">今天到期或已逾期会自动视为紧急；没有明确期限时请先向交代人确认。</p><div class="actions"><button class="primary" id="saveDraft">加入工作队列</button><button class="ghost" id="cancelDraft">取消</button></div></div></div><div class="panel"><div class="head"><h3>全部待办</h3><span class="tag" id="taskCount">0 条</span></div><p class="muted">重要看对结果、责任和他人的影响；紧急看真实期限。先处理重要且紧急的事，同时为重要但不紧急的事留出时间。可在每条事项上调整标记。</p><div id="allTasks"></div></div></div>
+      <div class="cols"><div><div class="panel capture-panel"><h2>先记下来，再整理</h2>
+        <p class="muted">一句话说清楚已知信息，点一次就加入待办；没说清的会标“待补充”。已配置并登录时会将这句话发送给 DeepSeek 辅助识别；未连接或调用失败时，仍可按文字规则直接整理。</p>
+        <div class="capture-example"><strong>试着输入：</strong><p>“今天下班前我把维修合同发给客户，负责人是我，下一步先按编号检索并核对版本；客户在等确认，这件事重要且紧急。”</p>
+        <div class="capture-keys"><b>事项</b><b>负责人</b><b>截止日期</b><b>下一步</b><b>重要程度</b><b>紧急程度</b></div><small>这几项能说就说；不知道的不用编，稍后再补。</small></div>
+        <label class="capture-label" for="capture">记下一件事</label><textarea id="capture" aria-label="随手记录" placeholder="例如：明天小王核对合同，下一步联系客户确认版本；这件事重要且紧急"></textarea>
+        <div class="muted" id="captureStatus" role="status">尚未输入；本机草稿不会自动成为待办</div><div class="actions"><button class="primary" id="parseBtn">整理成待办</button></div>
+      </div></div><div class="panel"><div class="head"><h3>全部待办</h3><span class="tag" id="taskCount">0 条</span></div><p class="muted">已知信息直接入队；“待补充”可以在每条待办中填写。重要看实际影响，紧急看真实期限。</p><div id="allTasks"></div></div></div>
     </section>
     <section id="contracts" class="section"><div class="panel"><h2>合同节点</h2><p class="muted">记录合同到期日与提前提醒天数。处理状态、下一步和责任人一起留在台账里。</p><div class="formgrid"><label>合同编号<input id="cId" placeholder="HT-003"></label><label>合同名称<input id="cName" placeholder="如：办公设备维护合同"></label><label>到期日<input id="cDue" type="date"></label><label>提前提醒天数<input id="cDays" type="number" min="0" value="30"></label><label>责任人<input id="cOwner" placeholder="如：经办人"></label><label>下一步动作<input id="cNext" placeholder="如：联系对方确认续签"></label></div><div class="actions"><button class="primary" id="addContract">新增合同</button></div></div><div class="panel"><div class="head"><h3>合同台账</h3><span class="muted">按到期日排列</span></div><div class="tablewrap"><table><thead><tr><th>合同编号／名称</th><th>到期日</th><th>提前提醒</th><th>节点状态</th><th>责任人／下一步</th><th>操作</th></tr></thead><tbody id="contractRows"></tbody></table></div></div></section>
     <section id="supplies" class="section"><div class="panel"><h2>用品流转</h2><p class="muted">采购入库和员工领用分别登记，库存由流水自动计算；同名不同规格请写清名称，单位要一致。</p><div class="formgrid"><label>用品名称<input id="sName" placeholder="如：A4 打印纸 70g 500张/包"></label><label>类型<select id="sType"><option value="in">采购入库</option><option value="out">领用出库</option></select></label><label>数量<input id="sQty" type="number" min="1" step="1" placeholder="数量"></label><label>单位<input id="sUnit" value="件" placeholder="如：件、包、盒"></label><label>购买方／领取人<input id="sPerson" placeholder="如：采购员／领取人"></label><label>发生日期<input id="sDate" type="date"></label><label class="span2">备注<input id="sNote" placeholder="如：订单号、领用部门"></label></div><div class="actions"><button class="primary" id="addStock">登记这笔流转</button></div></div><div class="cols"><div class="panel"><div class="head"><h3>当前库存</h3><span class="muted">按名称及单位汇总</span></div><div id="stockSummary"></div></div><div class="panel"><div class="head"><h3>最近流水</h3><span class="muted">留痕记录</span></div><div id="stockHistory"></div></div></div></section>
@@ -179,7 +187,7 @@
   const toast=s=>{let n=$('toast');n.textContent=s;n.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>n.style.display='none',3300)};
   const captureDraftKey='admin-workbench-capture-draft-v1';
   try{$('capture').value=localStorage.getItem(captureDraftKey)||''}catch{}
-  function captureState(){let has=!!$('capture').value.trim();$('captureStatus').textContent=has?'文字已暂存到本机 · 核对并加入工作队列后才能多设备同步':'尚未输入；本机草稿不会自动成为待办'}
+  function captureState(){let has=!!$('capture').value.trim();$('captureStatus').textContent=has?'文字已暂存到本机 · 点「整理成待办」后进入工作队列并同步':'尚未输入；本机草稿不会自动成为待办'}
   $('capture').addEventListener('input',()=>{try{localStorage.setItem(captureDraftKey,$('capture').value);captureState()}catch{$('captureStatus').textContent='本机草稿暂存失败，请尽快加入工作队列'}});
   captureState();
   const notifyKey='admin-workbench-notify-v1',notifiedKey='admin-workbench-notified-v1';
@@ -228,15 +236,23 @@
   notificationStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkNotifications()}});window.addEventListener('focus',checkNotifications);setInterval(()=>{if(!document.hidden){render();checkNotifications()}},60000);
   // The deadline is evidence of urgency; importance is a decision about impact.
   const priority=t=>({important:!!t.important,urgent:!!t.urgent||!!t.due&&Number.isFinite(diff(t.due))&&diff(t.due)<=0});
-  const quadrant=t=>{let p=priority(t);return p.important?(p.urgent?0:1):(p.urgent?2:3)};
-  const quadrantLabel=t=>['重要且紧急 · 先处理','重要不紧急 · 排进计划','紧急不重要 · 协调处理','不紧急不重要 · 待评估'][quadrant(t)];
+  const quadrant=t=>{let p=priority(t);return p.important===true?(p.urgent?0:2):t.important==null?(p.urgent?1:4):(p.urgent?3:5)};
+  const quadrantLabel=t=>t.important==null?'重要程度待补充'+(priority(t).urgent?' · 紧急':''):!t.due&&t.urgent==null?'紧急程度待补充':['重要且紧急 · 先处理','','重要不紧急 · 排进计划','紧急不重要 · 协调处理','','不紧急不重要 · 待评估'][quadrant(t)];
   const taskOrder=(a,b)=>Number(a.done)-Number(b.done)||quadrant(a)-quadrant(b)||(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31');
   function render(){
     const active=db.tasks.filter(t=>!t.done),alerts=db.contracts.filter(c=>!c.done&&diff(c.due)<=Number(c.days)),guideAlerts=db.guides.filter(g=>g.due&&Number.isFinite(diff(g.due))&&diff(g.due)<=Number(g.days));
     $('todayText').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date());
-    $('heroCount').textContent=$('statOpen').textContent=active.length;$('statUrgent').textContent=active.filter(t=>diff(t.due)<=0).length;
+    $('heroCount').textContent=$('statOpen').textContent=active.length;$('statUrgent').textContent=active.filter(t=>priority(t).urgent).length;
     $('statContract').textContent=alerts.length;$('statStock').textContent=new Set(db.stock.map(s=>s.name+'|'+(s.unit||'件'))).size;$('taskCount').textContent=db.tasks.length+' 条';
-    const taskHTML=(t)=>'<div class="item priority-item"><div><b>'+safe(t.title)+'</b><p>'+safe(t.owner||'待指定')+' · '+safe(t.next||'待明确下一步')+' · '+safe(t.due||'期限待确认')+'</p><div class="priority-actions"><button class="ghost tiny" data-importance="'+safe(t.id)+'" aria-pressed="'+!!t.important+'">'+(t.important?'重要 ✓':'标为重要')+'</button><button class="ghost tiny" data-urgency="'+safe(t.id)+'" aria-pressed="'+!!t.urgent+'">'+(t.urgent?'立即处理 ✓':'标为立即处理')+'</button><span class="'+(t.done?'tag':priority(t).urgent?'tag danger':'tag')+'">'+(t.done?'已完成':quadrantLabel(t))+'</span></div></div><div class="priority-side"><span class="'+(t.due?status(t.due,0,t.done)[1]:'tag warn')+'">'+(t.due?status(t.due,0,t.done)[0]:'待确认期限')+'</span><button class="ghost tiny" data-deadline="'+safe(t.id)+'">修改期限</button><button class="ghost tiny" data-task="'+safe(t.id)+'">'+(t.done?'恢复':'完成')+'</button></div></div>';
+    const taskHTML=(t)=>{
+      const missing=[!t.owner&&'负责人',!t.due&&'截止日期',!t.next&&'下一步',t.important==null&&'重要程度',t.urgent==null&&!t.due&&'紧急程度'].filter(Boolean);
+      const selected=(value,option)=>value===option?' selected':'';
+      return '<div class="item priority-item"><div><b>'+safe(t.title)+'</b><p>'+safe(t.owner||'负责人待补充')+' · '+safe(t.next||'下一步待补充')+' · '+safe(t.due||'期限待补充')+'</p>'
+        +(missing.length?'<p class="task-missing">待补充：'+missing.join('、')+'</p>':'')
+        +'<div class="priority-actions"><button class="ghost tiny" data-importance="'+safe(t.id)+'" aria-pressed="'+!!t.important+'">'+(t.important?'重要 ✓':'标为重要')+'</button><button class="ghost tiny" data-urgency="'+safe(t.id)+'" aria-pressed="'+!!t.urgent+'">'+(t.urgent?'立即处理 ✓':'标为立即处理')+'</button><span class="'+(t.done?'tag':priority(t).urgent?'tag danger':'tag')+'">'+(t.done?'已完成':quadrantLabel(t))+'</span></div>'
+        +'<details class="task-edit"><summary>补充／修改信息</summary><form data-edit-task="'+safe(t.id)+'"><div class="formgrid"><label class="span2">事项<input name="title" value="'+safe(t.title)+'" required maxlength="180"></label><label>负责人<input name="owner" value="'+safe(t.owner||'')+'" placeholder="待补充"></label><label>截止日期<input name="due" type="date" value="'+safe(t.due||'')+'"></label><label class="span2">下一步<input name="next" value="'+safe(t.next||'')+'" placeholder="待补充"></label><label>重要程度<select name="important"><option value=""'+selected(t.important,null)+'>待补充</option><option value="true"'+selected(t.important,true)+'>重要</option><option value="false"'+selected(t.important,false)+'>不重要</option></select></label><label>紧急程度<select name="urgent"><option value=""'+selected(t.urgent,null)+'>待补充</option><option value="true"'+selected(t.urgent,true)+'>需立即处理</option><option value="false"'+selected(t.urgent,false)+'>不需立即处理</option></select></label></div><div class="actions"><button class="soft" type="submit">保存补充</button></div></form></details>'
+        +'</div><div class="priority-side"><span class="'+(t.due?status(t.due,0,t.done)[1]:'tag warn')+'">'+(t.due?status(t.due,0,t.done)[0]:'待补充期限')+'</span><button class="ghost tiny" data-task="'+safe(t.id)+'">'+(t.done?'恢复':'完成')+'</button></div></div>';
+    };
     $('allTasks').innerHTML=db.tasks.length?db.tasks.slice().sort(taskOrder).map(taskHTML).join(''):'<div class="empty">还没有待办。先把一件事记下来吧。</div>';
     $('homeTasks').innerHTML=active.length?active.slice().sort(taskOrder).slice(0,4).map(taskHTML).join(''):'<div class="empty">今天的队列已经清空。</div>';
     $('homeAlerts').innerHTML=alerts.length?alerts.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(c=>'<div class="item"><div><b>'+safe(c.name)+'</b><p>'+safe(c.id)+' · 到期 '+safe(c.due)+'</p></div><span class="'+status(c.due,c.days)[1]+'">'+status(c.due,c.days)[0]+'</span></div>').join(''):'<div class="empty">暂时没有进入提醒窗口的合同。</div>';
@@ -251,8 +267,16 @@
     checkNotifications();
   }
   function page(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));$('pageTitle').textContent=({home:'今天，先处理什么？',inbox:'让交代都有下文',contracts:'每份合同都有节点',supplies:'每笔领用都有记录',procurement:'让每一次采购都有依据',guides:'每一步都有提示',writing:'让公文先有一份可核对的草稿',data:'把台账带进带出',sync:'每次修改都有保存状态'})[id];window.scrollTo({top:0,behavior:'smooth'})}
-  document.addEventListener('click',e=>{let el=e.target.closest('[data-page],[data-goto],[data-task],[data-importance],[data-urgency],[data-deadline],[data-contract],[data-export]');if(!el)return;if(el.dataset.page||el.dataset.goto)page(el.dataset.page||el.dataset.goto);if(el.dataset.task){let t=db.tasks.find(x=>x.id===el.dataset.task);if(t){t.done=!t.done;persist();render()}}if(el.dataset.importance){let t=db.tasks.find(x=>x.id===el.dataset.importance);if(t){t.important=!t.important;persist();render()}}if(el.dataset.urgency){let t=db.tasks.find(x=>x.id===el.dataset.urgency);if(t){t.urgent=!t.urgent;persist();render()}}if(el.dataset.deadline){let t=db.tasks.find(x=>x.id===el.dataset.deadline);if(t){let next=prompt('请输入截止日期 YYYY-MM-DD；尚未明确可留空',t.due||'');if(next!==null){next=next.trim();if(!validDate(next))return toast('日期格式须为 YYYY-MM-DD');t.due=next;persist();render()}}}if(el.dataset.contract){let c=db.contracts.find(x=>x.id===el.dataset.contract);if(c){c.done=!c.done;persist();render()}}if(el.dataset.export)exportCSV(el.dataset.export)});
+  document.addEventListener('click',e=>{let el=e.target.closest('[data-page],[data-goto],[data-task],[data-importance],[data-urgency],[data-contract],[data-export]');if(!el)return;if(el.dataset.page||el.dataset.goto)page(el.dataset.page||el.dataset.goto);if(el.dataset.task){let t=db.tasks.find(x=>x.id===el.dataset.task);if(t){t.done=!t.done;persist();render()}}if(el.dataset.importance){let t=db.tasks.find(x=>x.id===el.dataset.importance);if(t){t.important=!t.important;persist();render()}}if(el.dataset.urgency){let t=db.tasks.find(x=>x.id===el.dataset.urgency);if(t){t.urgent=!t.urgent;persist();render()}}if(el.dataset.contract){let c=db.contracts.find(x=>x.id===el.dataset.contract);if(c){c.done=!c.done;persist();render()}}if(el.dataset.export)exportCSV(el.dataset.export)});
 
+  document.addEventListener('submit',e=>{
+    let form=e.target.closest('[data-edit-task]');if(!form)return;e.preventDefault();
+    let t=db.tasks.find(x=>x.id===form.dataset.editTask);if(!t)return;
+    let fields=new FormData(form),title=String(fields.get('title')||'').trim(),due=String(fields.get('due')||'').trim();
+    if(!title||!validDate(due))return toast('请检查事项和日期');
+    Object.assign(t,{title,due,owner:String(fields.get('owner')||'').trim(),next:String(fields.get('next')||'').trim(),important:fields.get('important')===''?null:fields.get('important')==='true',urgent:fields.get('urgent')===''?null:fields.get('urgent')==='true'});
+    persist();render();toast('待办已更新');
+  });
   const guideFields=['category','title','steps','reason','contact','phone','location','materials','due','days'];
   const guideFieldId=k=>'g'+k[0].toUpperCase()+k.slice(1);
   function renderGuides(){
@@ -290,9 +314,56 @@
     if(edit){let g=db.guides.find(x=>x.id===edit.dataset.guideEdit);if(!g)return;$('gId').value=g.id;for(const k of guideFields)$(guideFieldId(k)).value=g[k]??'';$('saveGuide').textContent='保存修改';window.scrollTo({top:0,behavior:'smooth'})}
     if(remove){let g=db.guides.find(x=>x.id===remove.dataset.guideRemove);if(!g||!confirm('删除流程“'+g.title+'”？'))return;db.guides=db.guides.filter(x=>x.id!==g.id);if($('gId').value===g.id)clearGuide();persist();render();toast('流程已删除')}
   });
-  const nextWeekday=(n)=>{let d=new Date(),offset=(n-d.getDay()+7)%7;return day(offset)};
-  $('parseBtn').onclick=()=>{let s=$('capture').value.trim();if(!s)return toast('先写下一句话');let due='';if(/今天/.test(s))due=day();else if(/后天/.test(s))due=day(2);else if(/明天/.test(s))due=day(1);else {let wd=s.match(/(?:下)?周([一二三四五六日天])/);if(wd){let m={'日':0,'天':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6};let n=m[wd[1]],delta=(n-new Date().getDay()+7)%7+(wd[0].startsWith('下')?7:0);due=day(delta)}let explicit=s.match(/(\d{1,2})月(\d{1,2})[日号]?/);if(explicit){let year=new Date().getFullYear(),candidate=new Date(year,Number(explicit[1])-1,Number(explicit[2]));if(candidate.getMonth()===Number(explicit[1])-1&&candidate.getDate()===Number(explicit[2])){if(candidate<new Date(day()))year++;due=[year,String(explicit[1]).padStart(2,'0'),String(explicit[2]).padStart(2,'0')].join('-')}}} $('draftTitle').value=s.replace(/^(领导让我|让我|记一下|提醒我)/,'').trim();$('draftDue').value=due;$('draftOwner').value='我';$('draftNext').value=due?'确认需求并推进':'先向交代人确认截止时间，再推进';$('draftImportant').checked=false;$('draftUrgent').checked=false;$('draftPanel').hidden=false;toast('已整理成草稿，请核对日期与事项')};
-  $('saveDraft').onclick=()=>{let title=$('draftTitle').value.trim(),due=$('draftDue').value;if(!title)return toast('请补全事项');db.tasks.push({id:'T-'+Date.now(),title,due,owner:$('draftOwner').value.trim(),next:$('draftNext').value.trim(),important:$('draftImportant').checked,urgent:$('draftUrgent').checked,done:false});persist();render();$('draftPanel').hidden=true;$('capture').value='';localStorage.removeItem(captureDraftKey);captureState();toast('已加入工作队列')};$('cancelDraft').onclick=()=>$('draftPanel').hidden=true;
+  // Extract only facts stated in the note. Unknown fields stay empty.
+  function taskFromNote(raw){
+    const text=raw.trim().replace(/\s+/g,' '),today=new Date(),iso=(y,m,d)=>{let date=new Date(y,m-1,d);return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d?[y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-'):''};
+    let due='',match=text.match(/(20\d{2})[-年/.](\d{1,2})[-月/.](\d{1,2})日?/);
+    if(match)due=iso(+match[1],+match[2],+match[3]);
+    else if((match=text.match(/(\d{1,2})月(\d{1,2})[日号]?/))){let y=today.getFullYear();due=iso(y,+match[1],+match[2]);if(due&&due<day())due=iso(y+1,+match[1],+match[2])}
+    else if(/今天|今日|今晚|当天/.test(text))due=day();
+    else if(/后天/.test(text))due=day(2);
+    else if(/明天|明日/.test(text))due=day(1);
+    else if((match=text.match(/(下周|本周|周)([一二三四五六日天])/))){let n={日:0,天:0,一:1,二:2,三:3,四:4,五:5,六:6}[match[2]],offset=(n-today.getDay()+7)%7;due=day(offset+(match[1]==='下周'?7:0))}
+    let owner='',named=text.match(/负责人(?:是|为|：|:|\s)*([^，,。；;\s]{1,14})/);
+    if(named)owner=named[1];else if(/(?:^|[，,；;])\s*我(?:来|要|得|会|把|先)/.test(text))owner='我';
+    else if((match=text.match(/(?:交给|由)([^，,。；;\s]{1,8})(?:来|负责|处理|跟进)/)))owner=match[1];
+    let next='',step=text.match(/下一步\s*(?:是|先|要|：|:)?\s*([^；;。]{2,100})/);
+    if(step)next=step[1].trim().replace(/^[，,\s]+|[，,\s]+$/g,'');
+    const pieces=text.split(/[，,。；;！!？?]/).map(x=>x.trim()).filter(Boolean);
+    let title=pieces.find(x=>!(/^(?:负责人|下一步|重要|紧急|这件事|客户在等)/.test(x)))||text;
+    title=title.replace(/^(?:今天|明天|后天|今日|今晚|明日)(?:上午|下午|晚上|下班前|\d{1,2}点前)?/,'').replace(/^(?:领导让我|让我|记一下|提醒我|我得|我要|我来|我把)/,'').trim()||text;
+    let important=/不重要|非重要/.test(text)?false:/(?:很|非常|特别)?重要|关键事项|影响(?:客户|交付|签约|安全|审批|业务)/.test(text)?true:null;
+    let urgent=/不紧急|不着急/.test(text)?false:/紧急|立即|马上|立刻|现在就|尽快|正在等|在等确认/.test(text)?true:due?diff(due)<=0?true:false:null;
+    return {title:title.slice(0,180),due,owner:owner.slice(0,30),next:next.slice(0,180),important,urgent};
+  }
+  async function enrichTaskWithAI(raw,task){
+    if(!cloudClient||!cloudUser)return {task,method:'文字识别'};
+    try{
+      const prompt='把下面的一句工作交代提取为严格 JSON 对象，不要 Markdown 或解释。字段 title、owner、next、due（YYYY-MM-DD 或空字符串）、important、urgent（布尔或 null）。每个非空字段再给一个同名 Evidence 字段，必须是原文连续片段，缺失一律置空或 null；不要补造任何事实。今天是 '+day()+'。原文：'+raw;
+      let response=await Promise.race([cloudClient.functions.invoke('draft-document',{body:{prompt,thinking:'disabled'}}),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),7500))]);
+      if(response.error||typeof response.data?.text!=='string')throw Error('ai_unavailable');
+      let data=JSON.parse(response.data.text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,'').trim());
+      const backed=(key,max)=>typeof data[key]==='string'&&data[key].trim()&&typeof data[key+'Evidence']==='string'&&raw.includes(data[key+'Evidence'])?data[key].trim().slice(0,max):'';
+      let title=backed('title',180),owner=backed('owner',30),next=backed('next',180),aiDue=backed('due',10);
+      if(title)task.title=title;if(owner)task.owner=owner;if(next)task.next=next;
+      if(!task.due&&aiDue&&/^\d{4}-\d{2}-\d{2}$/.test(aiDue)&&validDate(aiDue))task.due=aiDue;
+      if(data.important===true||data.important===false)if(typeof data.importantEvidence==='string'&&data.importantEvidence.trim()&&raw.includes(data.importantEvidence))task.important=data.important;
+      if(data.urgent===true||data.urgent===false)if(typeof data.urgentEvidence==='string'&&data.urgentEvidence.trim()&&raw.includes(data.urgentEvidence))task.urgent=data.urgent;
+      return {task,method:'AI 辅助识别'};
+    }catch{return {task,method:'文字识别'}}
+  }
+  $('parseBtn').onclick=async()=>{
+    let raw=$('capture').value.trim();if(!raw)return toast('先写下一句话');
+    let button=$('parseBtn');button.disabled=true;button.textContent='正在整理…';
+    try{
+      let {task,method}=await enrichTaskWithAI(raw,taskFromNote(raw));
+      db.tasks.push({id:'T-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),...task,done:false});
+      persist();render();$('capture').value='';localStorage.removeItem(captureDraftKey);captureState();
+      toast('已加入工作队列 · '+method+(task.owner&&task.due&&task.next&&task.important!==null&&task.urgent!==null?'':' · 未知信息待补充'));
+      $('allTasks').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch{toast('保存失败，输入内容还在，请稍后重试')}
+    finally{button.disabled=false;button.textContent='整理成待办'}
+  };
   $('addContract').onclick=()=>{let id=$('cId').value.trim(),name=$('cName').value.trim(),due=$('cDue').value;if(!id||!name||!due)return toast('请填写合同编号、名称和到期日');if(db.contracts.some(c=>c.id===id))return toast('合同编号已存在');db.contracts.push({id,name,due,days:Math.max(0,Number($('cDays').value)||0),owner:$('cOwner').value.trim(),next:$('cNext').value.trim(),done:false});persist();render();['cId','cName','cDue','cOwner','cNext'].forEach(i=>$(i).value='');toast('合同已加入节点台账')};
   $('sDate').value=day();$('addStock').onclick=()=>{let name=$('sName').value.trim(),unit=$('sUnit').value.trim(),qty=Number($('sQty').value),type=$('sType').value;if(!name||!unit||!Number.isInteger(qty)||qty<=0||!$('sDate').value)return toast('请填写用品名称、单位、正整数数量和日期');let bal=db.stock.filter(s=>s.name===name&&(s.unit||'件')===unit).reduce((n,s)=>n+(s.type==='in'?Number(s.qty):-Number(s.qty)),0);if(type==='out'&&qty>bal)return toast('领用数量不能超过当前库存 '+bal+' '+unit);db.stock.push({id:'S-'+Date.now(),name,type,qty,unit,person:$('sPerson').value.trim()||'未记录',date:$('sDate').value,note:$('sNote').value.trim()});persist();render();['sName','sQty','sPerson','sNote'].forEach(i=>$(i).value='');toast('流水已登记')};
   // Procurement quotes are saved with their demand; every accepted receipt creates one stock entry.
@@ -563,7 +634,7 @@ let pending=null;
       let seen=new Set(db[type].map(x=>x.id)),newItems=items.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
       for(let [i,x] of newItems.entries()){
         for(let field of ['due','date'])if(field in x&&(!validDate(x[field])||((field==='date'||field==='due'&&type==='contracts')&&!x[field])))throw Error('第 '+(i+2)+' 条新记录的 '+field+' 日期无效，请用 YYYY-MM-DD');
-        if(type==='tasks'||type==='contracts'){if(type==='contracts'&&!x.due)throw Error('合同必须填写 due 日期');x.done=/^(true|1|是|已完成)$/i.test(x.done);if(type==='tasks'){x.important=/^(true|1|是|重要)$/i.test(x.important);x.urgent=/^(true|1|是|紧急)$/i.test(x.urgent)}}
+        if(type==='tasks'||type==='contracts'){if(type==='contracts'&&!x.due)throw Error('合同必须填写 due 日期');x.done=/^(true|1|是|已完成)$/i.test(x.done);if(type==='tasks'){x.important=x.important===''?null:/^(true|1|是|重要)$/i.test(x.important);x.urgent=x.urgent===''?null:/^(true|1|是|紧急)$/i.test(x.urgent)}}
        if(type==='stock'){x.qty=Number(x.qty);x.unit=x.unit||'件';if(!Number.isInteger(x.qty)||x.qty<=0||!['in','out'].includes(x.type))throw Error('用品数量须为正整数，type 须为 in 或 out')}
         if(type==='contracts'||type==='guides'){x.days=Number(x.days||0);if(!Number.isInteger(x.days)||x.days<0)throw Error('提醒天数 days 须为非负整数')}
       }
