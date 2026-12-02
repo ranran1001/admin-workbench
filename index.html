@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#638c76">
-  <meta name="description" content="行政工作台：随手记录、合同节点、办公用品台账、流程提示、CSV 导入导出和完整迁移备份。">
-  <title>行政工作台 · 事项与台账</title>
+  <meta name="description" content="提效工作台：随手记录、合同节点、办公用品台账、流程提示、CSV 导入导出和完整迁移备份。">
+  <title>提效工作台 · 事项与台账</title>
   <style>
     :root{--ink:#18343b;--muted:#6d8285;--teal:#0b6867;--line:#dbe6e4;--paper:#f3f7f5;--white:#fff;--amber:#f3b350;--red:#a74c3d}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei",system-ui,-apple-system,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
@@ -68,11 +68,11 @@
 </head>
 <body>
 <div class="shell">
-  <aside class="side"><div class="brand">行政工作台</div><div class="brand-sub">ADMIN OPERATIONS / WORKBENCH</div><nav class="nav" aria-label="功能导航">
+  <aside class="side"><div class="brand">提效工作台</div><div class="brand-sub">PRODUCTIVITY / WORKBENCH</div><nav class="nav" aria-label="功能导航">
     <button data-page="home" class="active">◫　今日总览</button><button data-page="inbox">✎　随手记事</button><button data-page="contracts">▤　合同节点</button><button data-page="supplies">◈　用品台账</button><button data-page="procurement">▣　采购比价</button><button data-page="guides">▣　流程提示</button><button data-page="writing">✒　公文起草</button><button data-page="data">⇄　导入与导出</button><button data-page="sync">☁　多设备同步</button>
-  </nav><div class="side-foot">把分散的交代变成有负责人、有日期、有结果的事项。<br>行政工作台 · 示例数据</div></aside>
+  </nav><div class="side-foot">把分散的交代变成有负责人、有日期、有结果的事项。<br>提效工作台 · 示例数据</div></aside>
   <main>
-    <header class="top"><div><span class="eyebrow">PERSONAL ADMIN WORKBENCH</span><h1 id="pageTitle">今天，先处理什么？</h1><div class="muted" id="todayText"></div></div><div><div class="pill">行政事务管理</div><div class="muted" id="globalSyncState" style="margin-top:8px;text-align:right">仅本机保存</div></div></header>
+    <header class="top"><div><span class="eyebrow">PERSONAL PRODUCTIVITY WORKBENCH</span><h1 id="pageTitle">今天，先处理什么？</h1><div class="muted" id="todayText"></div></div><div><div class="pill">事项与流程管理</div><div class="muted" id="globalSyncState" style="margin-top:8px;text-align:right">仅本机保存</div></div></header>
     <div class="banner">数据会先保存在当前浏览器；配置云端并登录后才能多设备同步。请留意同步页面的状态，显示“已同步”才表示云端保存成功。到期浏览器通知仍需打开网页。公开网页请勿录入未经许可的敏感资料。</div>
     <section id="home" class="section active">
       <div class="hero"><div><span class="eyebrow">ONE INBOX · CLEAR NEXT STEP</span><h2>接住琐事，追到结果。</h2><p>一句话收进临时交代；合同按日期进入提醒窗口；用品从购入到领用有据可查。<strong>所有事项都能回到今天的工作队列。</strong></p><button class="soft" data-goto="inbox">立即记一件事 →</button></div><div class="hero-stat"><b id="heroCount">0</b><span>件事项等待跟进</span></div></div>
@@ -84,7 +84,7 @@
     <section id="inbox" class="section">
       <div class="cols"><div><div class="panel"><h2>先记下来，再整理</h2><p class="muted">试着输入：“领导让我明天联系供应商，确认打印纸报价”。输入会暂存在本机；要让电脑也看到，请核对日期并点「加入工作队列」，等待「已同步」。</p><textarea id="capture" aria-label="随手记录" placeholder="例如：周五前联系供应商，确认会议物料报价"></textarea><div class="muted" id="captureStatus">尚未输入；本机草稿不会自动成为待办</div><div class="actions"><button class="primary" id="parseBtn">整理成待办</button></div></div><div class="panel" id="draftPanel" hidden><div class="head"><h3>请核对，再保存</h3><span class="tag warn">等待确认</span></div><div class="formgrid"><label class="span2">事项<input id="draftTitle"></label><label>截止日期<input type="date" id="draftDue"></label><label>负责人<input id="draftOwner" placeholder="例如：我"></label><label class="span2">下一步动作<input id="draftNext" placeholder="例如：联系供应商确认报价"></label></div><div class="actions"><button class="primary" id="saveDraft">加入工作队列</button><button class="ghost" id="cancelDraft">取消</button></div></div></div><div class="panel"><div class="head"><h3>全部待办</h3><span class="tag" id="taskCount">0 条</span></div><div id="allTasks"></div></div></div>
     </section>
-    <section id="contracts" class="section"><div class="panel"><h2>合同节点</h2><p class="muted">记录合同到期日与提前提醒天数。处理状态、下一步和责任人一起留在台账里。</p><div class="formgrid"><label>合同编号<input id="cId" placeholder="HT-003"></label><label>合同名称<input id="cName" placeholder="如：办公设备维护合同"></label><label>到期日<input id="cDue" type="date"></label><label>提前提醒天数<input id="cDays" type="number" min="0" value="30"></label><label>责任人<input id="cOwner" placeholder="如：行政"></label><label>下一步动作<input id="cNext" placeholder="如：联系对方确认续签"></label></div><div class="actions"><button class="primary" id="addContract">新增合同</button></div></div><div class="panel"><div class="head"><h3>合同台账</h3><span class="muted">按到期日排列</span></div><div class="tablewrap"><table><thead><tr><th>合同编号／名称</th><th>到期日</th><th>提前提醒</th><th>节点状态</th><th>责任人／下一步</th><th>操作</th></tr></thead><tbody id="contractRows"></tbody></table></div></div></section>
+    <section id="contracts" class="section"><div class="panel"><h2>合同节点</h2><p class="muted">记录合同到期日与提前提醒天数。处理状态、下一步和责任人一起留在台账里。</p><div class="formgrid"><label>合同编号<input id="cId" placeholder="HT-003"></label><label>合同名称<input id="cName" placeholder="如：办公设备维护合同"></label><label>到期日<input id="cDue" type="date"></label><label>提前提醒天数<input id="cDays" type="number" min="0" value="30"></label><label>责任人<input id="cOwner" placeholder="如：经办人"></label><label>下一步动作<input id="cNext" placeholder="如：联系对方确认续签"></label></div><div class="actions"><button class="primary" id="addContract">新增合同</button></div></div><div class="panel"><div class="head"><h3>合同台账</h3><span class="muted">按到期日排列</span></div><div class="tablewrap"><table><thead><tr><th>合同编号／名称</th><th>到期日</th><th>提前提醒</th><th>节点状态</th><th>责任人／下一步</th><th>操作</th></tr></thead><tbody id="contractRows"></tbody></table></div></div></section>
     <section id="supplies" class="section"><div class="panel"><h2>用品流转</h2><p class="muted">采购入库和员工领用分别登记，库存由流水自动计算；同名不同规格请写清名称，单位要一致。</p><div class="formgrid"><label>用品名称<input id="sName" placeholder="如：A4 打印纸 70g 500张/包"></label><label>类型<select id="sType"><option value="in">采购入库</option><option value="out">领用出库</option></select></label><label>数量<input id="sQty" type="number" min="1" step="1" placeholder="数量"></label><label>单位<input id="sUnit" value="件" placeholder="如：件、包、盒"></label><label>购买方／领取人<input id="sPerson" placeholder="如：采购员／领取人"></label><label>发生日期<input id="sDate" type="date"></label><label class="span2">备注<input id="sNote" placeholder="如：订单号、领用部门"></label></div><div class="actions"><button class="primary" id="addStock">登记这笔流转</button></div></div><div class="cols"><div class="panel"><div class="head"><h3>当前库存</h3><span class="muted">按名称及单位汇总</span></div><div id="stockSummary"></div></div><div class="panel"><div class="head"><h3>最近流水</h3><span class="muted">留痕记录</span></div><div id="stockHistory"></div></div></div></section>
 
     <section id="procurement" class="section"><div class="panel"><h2>采购需求与三家比价</h2><p class="muted">先写清规格与数量，再登记商品链接或供应商报价；算到手价、核对发票和交期，由实际审批人决定。这里的示例全部虚构，商品和价格需自行核对；暂无自动抓价、自动下单或平台 API。</p><input type="hidden" id="pEditId"><div class="formgrid"><label>需求编号<input id="pId" placeholder="如：CG-003"></label><label>申请日期<input id="pDate" type="date"></label><label>物品名称<input id="pName" placeholder="如：A4 复印纸"></label><label>关键规格<input id="pSpec" placeholder="如：70g，500张/包"></label><label>统一比较单位<input id="pUnit" placeholder="如：包"></label><label>采购数量（统一单位）<input id="pQty" type="number" min="1" step="1"></label><label>预算上限（元，可留空）<input id="pBudget" type="number" min="0" step="0.01"></label><label>希望到货日<input id="pDue" type="date"></label><label>申请部门／人<input id="pRequester"></label><label>用途<input id="pPurpose"></label><label class="span2">规格、发票、交期等验收要求<input id="pRequirements" placeholder="例：需要开发票；同规格；送达指定地点"></label><label class="span2">下一步动作<input id="pNext" placeholder="例：询价并核实发票"></label></div><div class="actions"><button class="primary" id="pSave">新增采购需求</button><button class="ghost" id="pCancel" hidden>取消编辑</button></div></div><div class="panel"><div class="head"><h3>采购工作队列</h3><span class="tag" id="pCount">0 项</span></div><input id="pSearch" style="width:100%" placeholder="按编号、物品、状态、商家搜索"><div class="actions"><button class="soft" id="pExport">导出采购比价 CSV</button><button class="ghost" id="pLoadSamples">加入三组虚构采购示例</button><span class="muted">记录、报价、审批和收货都会包含在完整备份与已配置的云端同步中。</span></div><div id="pList"></div></div></section>
@@ -155,7 +155,7 @@
       <li>把项目网址和<strong>公开密钥</strong>填到上方，输入邮箱并点邮件登录链接。</li>
       <li>第一台设备选「上传本机」，等出现「已同步」；第二台设备同邮箱登录，选「下载云端」。</li>
     </ol><p class="muted">手机写完后，请等状态显示「已同步」再关闭网页；若显示「本机已保存／离线待同步」，电脑此时可能还看不到。普通浏览器关闭网页后，本机记录通常仍在；清除网站数据或使用无痕模式会使本机记录消失。</p></div></section>
-    <footer class="footer">行政工作台 · 事项、合同、用品、采购比价及公文草稿管理。初始示例记录和报价均为虚构。云端连接需由使用者单独配置。</footer>
+    <footer class="footer">提效工作台 · 事项、合同、用品、采购比价及公文草稿管理。初始示例记录和报价均为虚构。云端连接需由使用者单独配置。</footer>
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -169,7 +169,7 @@
     const make=(id,name,spec,unit,qty,budget,options)=>({id,date:day(),name:'示例｜'+name,spec,unit,qty,budget,due:day(7),requester:'虚构示例部门',purpose:'示例：日常办公补充',requirements:'同规格、核实发票及送达时间；实际标准以单位制度为准',next:'核实报价有效期与发票，由实际负责人审批',status:'比价中',selectedQuoteId:'',recommendation:'',approver:'',decision:'',orderNo:'',actualPaid:'',receipts:[],quotes:options.map((o,i)=>({id:id+'-BJ-'+(i+1),platform:o[0],supplier:'虚构商家'+['甲','乙','丙'][i],url:'',quotedAt:day(),spec,packSize:o[1],packUnit:o[2],packQty:o[3],price:o[4],shipping:o[5],discount:o[6],invoice:'待核实',delivery:day(5+i),fit:'待核实',note:'虚构报价；不是平台实时价格，须核实后才能作为真实询价依据'}))});
     return [make('CG-001','A4 复印纸','70g；500张/包；5包/箱','包',10,210,[['京东',5,'箱',2,96,12,0],['淘宝',5,'箱',2,102,0,8],['拼多多',5,'箱',2,92,10,0]]),make('CG-002','中性笔','0.5mm；黑色；12支/盒','支',24,65,[['京东',12,'盒',2,24,8,0],['淘宝',12,'盒',2,27,0,3],['拼多多',12,'盒',2,23,6,0]]),make('CG-003','抽纸','三层；100抽/包；6包/提','包',12,55,[['京东',6,'提',2,24,0,0],['淘宝',6,'提',2,22,6,0],['拼多多',6,'提',2,20,8,0]])];
   }
-  const sample=()=>({tasks:[{id:'T-001',title:'核对部门会议物料清单',due:day(0),owner:'行政',next:'与负责人确认缺项',done:false},{id:'T-002',title:'跟进供应商设备维修报价',due:day(2),owner:'行政',next:'催回报价并比较交付时间',done:false}],contracts:[{id:'HT-001',name:'办公设备维护合同',due:day(18),days:30,owner:'行政',next:'联系供应商确认续签安排',done:false},{id:'HT-002',name:'场地服务合同',due:day(53),days:30,owner:'行政',next:'核对服务期和预算',done:false}],stock:[{id:'S-001',name:'A4打印纸',type:'in',qty:20,person:'采购员',date:day(-8),note:'示例采购'},{id:'S-002',name:'A4打印纸',type:'out',qty:3,person:'办公室',date:day(-2),note:'示例领用'},{id:'S-003',name:'中性笔',type:'in',qty:40,person:'采购员',date:day(-5),note:'示例采购'}],guides:guideExamples(),procurements:procurementExamples()});
+  const sample=()=>({tasks:[{id:'T-001',title:'核对部门会议物料清单',due:day(0),owner:'示例经办人',next:'与负责人确认缺项',done:false},{id:'T-002',title:'跟进供应商设备维修报价',due:day(2),owner:'示例经办人',next:'催回报价并比较交付时间',done:false}],contracts:[{id:'HT-001',name:'办公设备维护合同',due:day(18),days:30,owner:'示例经办人',next:'联系供应商确认续签安排',done:false},{id:'HT-002',name:'场地服务合同',due:day(53),days:30,owner:'示例经办人',next:'核对服务期和预算',done:false}],stock:[{id:'S-001',name:'A4打印纸',type:'in',qty:20,person:'采购员',date:day(-8),note:'示例采购'},{id:'S-002',name:'A4打印纸',type:'out',qty:3,person:'办公室',date:day(-2),note:'示例领用'},{id:'S-003',name:'中性笔',type:'in',qty:40,person:'采购员',date:day(-5),note:'示例采购'}],guides:guideExamples(),procurements:procurementExamples()});
   const writingExamples=()=>[{id:'W-001',type:'通知',title:'示例｜部门例会通知',body:'关于召开部门例会的通知\n\n各部门：\n为梳理近期工作安排，拟召开部门例会。请各部门按实际通知核对会议时间、地点和参会人员，并提前准备相关材料。\n\n会议时间：【待填写】\n会议地点：【待填写】\n参会人员：【待填写】\n\n特此通知。\n\n【单位名称】\n【日期】'}];
   let syncReady=false,db;try{db=JSON.parse(localStorage.getItem(key))||sample()}catch{db=sample()}const persist=()=>{localStorage.setItem(key,JSON.stringify(db));if(syncReady)markLocalChange()};if(!Array.isArray(db.guides)){db.guides=guideExamples();persist()}if(!Array.isArray(db.writingSamples)){db.writingSamples=writingExamples();persist()}if(!Array.isArray(db.procurements)){db.procurements=[];persist()}
   const $=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,7 +197,7 @@
     if(!notificationSupported()||Notification.permission!=='granted'||localStorage.getItem(notifyKey)!=='1')return;
     let items=dueItems(),today=day(),last={};try{last=JSON.parse(localStorage.getItem(notifiedKey))||{}}catch{}
     let fresh=items.filter(x=>last[x.kind+':'+x.id]!==today);if(!fresh.length)return;
-    try{let notice=new Notification('行政工作台 · 到期提醒',{body:'有 '+fresh.length+' 项事项需要查看，请打开工作台处理。',tag:'admin-workbench-'+today});
+    try{let notice=new Notification('提效工作台 · 到期提醒',{body:'有 '+fresh.length+' 项事项需要查看，请打开工作台处理。',tag:'admin-workbench-'+today});
       notice.onclick=()=>{window.focus();page('home');notice.close()};
       for(let x of fresh)last[x.kind+':'+x.id]=today;
       localStorage.setItem(notifiedKey,JSON.stringify(Object.fromEntries(Object.entries(last).filter(([,v])=>v===today))));
@@ -216,14 +216,14 @@
     const fold=line=>{let result='',width=0;for(let ch of line){let size=new TextEncoder().encode(ch).length;if(width+size>75){result+='\r\n ';width=1}result+=ch;width+=size}return result};
     const add=(kind,id,name,date,details)=>{if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today)return;
       let stamp=date.replace(/-/g,'')+'T090000',uid=encodeURIComponent(kind+':'+id).replace(/%/g,'-')+'@admin-workbench.local';
-      events.push(['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART:'+stamp,'DTEND:'+date.replace(/-/g,'')+'T093000','SUMMARY:'+escape('行政工作台｜'+kind+'｜'+name),'DESCRIPTION:'+escape(details),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:行政工作台到期事项','TRIGGER:PT0M','END:VALARM','END:VEVENT'].map(fold).join('\r\n'))
+      events.push(['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART:'+stamp,'DTEND:'+date.replace(/-/g,'')+'T093000','SUMMARY:'+escape('提效工作台｜'+kind+'｜'+name),'DESCRIPTION:'+escape(details),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:提效工作台到期事项','TRIGGER:PT0M','END:VALARM','END:VEVENT'].map(fold).join('\r\n'))
     };
     for(let t of db.tasks)if(!t.done&&t.due)add('待办',t.id,t.title,t.due,'截止：'+t.due+'；下一步：'+(t.next||'待明确'));
     for(let c of db.contracts)if(!c.done&&c.due&&c.due>=today){let d=new Date(c.due+'T12:00:00');d.setDate(d.getDate()-Math.max(0,Number(c.days)||0));let start=d.toLocaleDateString('en-CA');add('合同',c.id,c.name,start<today?today:start,'到期：'+c.due+'；下一步：'+(c.next||'待明确'))}
     for(let g of db.guides)if(g.due&&g.due>=today){let d=new Date(g.due+'T12:00:00');d.setDate(d.getDate()-Math.max(0,Number(g.days)||0));let start=d.toLocaleDateString('en-CA');add('流程',g.id,g.title,start<today?today:start,'到期：'+g.due)}
     return {content:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Admin Workbench//Reminder//ZH','CALSCALE:GREGORIAN',...events,'END:VCALENDAR'].join('\r\n')+'\r\n',count:events.length}
   }
-  $('calendarBtn').onclick=()=>{let {content,count}=calendarText();if(!count)return toast('目前没有将来到期的事项');downloadBlob(new Blob([content],{type:'text/calendar;charset=utf-8'}),'行政工作台-到期日历-'+day()+'.ics');toast('已下载 '+count+' 项日历提醒，请导入设备日历')};
+  $('calendarBtn').onclick=()=>{let {content,count}=calendarText();if(!count)return toast('目前没有将来到期的事项');downloadBlob(new Blob([content],{type:'text/calendar;charset=utf-8'}),'提效工作台-到期日历-'+day()+'.ics');toast('已下载 '+count+' 项日历提醒，请导入设备日历')};
   notificationStatus();document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkNotifications()}});window.addEventListener('focus',checkNotifications);setInterval(()=>{if(!document.hidden){render();checkNotifications()}},60000);
   function render(){
     const active=db.tasks.filter(t=>!t.done),alerts=db.contracts.filter(c=>!c.done&&diff(c.due)<=Number(c.days)),guideAlerts=db.guides.filter(g=>g.due&&Number.isFinite(diff(g.due))&&diff(g.due)<=Number(g.days));
@@ -387,7 +387,7 @@
     let heads=['需求编号','申请日期','名称','规格','统一单位','需求数量','预算','需求状态','申请人','希望到货','报价编号','报价平台','供应商','商品链接','询价日期','报价规格','每报价单位含统一单位数','报价单位','报价数量','报价单位价格','运费','优惠','总到手价','统一单位数量','每统一单位价格','发票','交期','核对情况','报价备注','选定报价编号','推荐理由','审批人','审批结果','订单号','实付金额','已入库数量','入库流水编号'];
     const csv=v=>{let s=String(v??'');if(/^[\s]*[=+@-]/.test(s)&&!/^-[0-9.]+$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
     let lines=[heads.map(csv).join(',')];for(const p of db.procurements){let received=(p.receipts||[]).reduce((n,r)=>n+Number(r.qty||0),0);for(const q of (p.quotes?.length?p.quotes:[null])){let cells=[p.id,p.date,p.name,p.spec,p.unit,p.qty,p.budget,p.status,p.requester,p.due,q?.id,q?.platform,q?.supplier,q?.url,q?.quotedAt,q?.spec,q?.packSize,q?.packUnit,q?.packQty,q?.price,q?.shipping,q?.discount,q?money(quoteTotal(q)):'',q?quoteUnits(q):'',q?money(quoteTotal(q)/quoteUnits(q)):'',q?.invoice,q?.delivery,q?.fit,q?.note,p.selectedQuoteId,p.recommendation,p.approver,p.decision,p.orderNo,p.actualPaid,received,(p.receipts||[]).map(r=>r.stockId).join('；')];lines.push(cells.map(csv).join(','))}}
-    downloadBlob(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),'行政采购比价-'+day()+'.csv');toast('采购比价 CSV 已导出')
+    downloadBlob(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),'提效工作台-采购比价-'+day()+'.csv');toast('采购比价 CSV 已导出')
   };
   let editingSample=null;
   function renderWriting(){
@@ -401,7 +401,7 @@
     let type=$('wType').value,topic=$('wTopic').value.trim(),points=$('wPoints').value.trim();
     if(!topic||!points){toast('请先填写主题和已确认的事实要点');return ''}
     let example=db.writingSamples.find(x=>x.id===$('wSample').value);
-    return ['请起草一份行政公文。只使用以下事实，不要虚构日期、人物、政策、合同条款或已经完成的审批。缺失的信息用【待核实】标记。','文种：'+type,'主题：'+topic,'收文对象：'+($('wAudience').value.trim()||'【待核实】'),'已确认的事实与要点：\n'+points,'格式与语气要求：'+($('wRequirements').value.trim()||'正式、简洁、分段清楚'),example?'参考例文（只参考结构与语气，不复制其中未核实的事实）：\n'+example.body:'无参考例文','请只输出可编辑的公文草稿，结尾保留落款与日期占位。'].join('\n\n')
+    return ['请起草一份公文。只使用以下事实，不要虚构日期、人物、政策、合同条款或已经完成的审批。缺失的信息用【待核实】标记。','文种：'+type,'主题：'+topic,'收文对象：'+($('wAudience').value.trim()||'【待核实】'),'已确认的事实与要点：\n'+points,'格式与语气要求：'+($('wRequirements').value.trim()||'正式、简洁、分段清楚'),example?'参考例文（只参考结构与语气，不复制其中未核实的事实）：\n'+example.body:'无参考例文','请只输出可编辑的公文草稿，结尾保留落款与日期占位。'].join('\n\n')
   }
   $('wBuildPrompt').onclick=()=>{let prompt=buildWritingPrompt();if(prompt){$('wPrompt').value=prompt;toast('已整理起草要求，发送前请检查')}};
   $('wGenerate').onclick=async()=>{
@@ -450,7 +450,7 @@
   };
   const cols={tasks:['id','title','due','owner','next','done'],contracts:['id','name','due','days','owner','next','done'],stock:['id','name','type','qty','person','date','note','unit'],guides:['id','category','title','steps','reason','contact','phone','location','materials','due','days']};
   const csvField=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  function exportCSV(type){let rows=[cols[type].join(','),...db[type].map(row=>cols[type].map(k=>csvField(row[k])).join(','))];let blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=({tasks:'行政待办',contracts:'合同节点',stock:'用品流水',guides:'流程提示'})[type]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  function exportCSV(type){let rows=[cols[type].join(','),...db[type].map(row=>cols[type].map(k=>csvField(row[k])).join(','))];let blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=({tasks:'提效待办',contracts:'合同节点',stock:'用品流水',guides:'流程提示'})[type]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
   function parseCSV(text){text=text.replace(/^\ufeff/,'');let records=[],row=[],field='',quotes=false;for(let i=0;i<text.length;i++){let c=text[i];if(quotes){if(c==='"'&&text[i+1]==='"'){field+='"';i++}else if(c==='"')quotes=false;else field+=c}else if(c==='"')quotes=true;else if(c===','){row.push(field);field=''}else if(c==='\n'){row.push(field.replace(/\r$/,''));records.push(row);row=[];field=''}else field+=c}if(field||row.length){row.push(field.replace(/\r$/,''));records.push(row)}return records.filter(r=>r.some(x=>x.trim()))}
   
   // Read an ordinary OOXML workbook locally; no workbook data leaves this browser.
@@ -509,7 +509,7 @@
    const backupObject=()=>({format:'admin-workbench-backup',version:3,exportedAt:new Date().toISOString(),data:db});
    const backupText=()=>JSON.stringify(backupObject(),null,2);
    function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-   $('downloadBackup').onclick=()=>downloadBlob(new Blob([backupText()],{type:'application/json;charset=utf-8'}),'行政工作台-完整数据备份-'+day()+'.json');
+   $('downloadBackup').onclick=()=>downloadBlob(new Blob([backupText()],{type:'application/json;charset=utf-8'}),'提效工作台-完整数据备份-'+day()+'.json');
    const encoder=new TextEncoder(),bytes16=n=>[n&255,n>>>8&255],bytes32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
    const crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
    function crc32(data){let c=0xffffffff;for(let b of data)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
@@ -522,17 +522,17 @@
    }
    $('downloadPackage').onclick=async()=>{let button=$('downloadPackage');button.disabled=true;
      try{let html;try{let r=await fetch(new URL('index.html',location.href),{cache:'no-store'});if(!r.ok)throw Error('fetch');html=await r.text()}catch{html='<!doctype html>\n'+document.documentElement.outerHTML}
-       let instructions='行政工作台完整迁移包\r\n\r\n1. 在新电脑打开 https://ranran1001.github.io/admin-workbench/ 。\r\n2. 点击“导入与导出”，选择压缩包内的 backup.json。\r\n3. 预览四类原有台账、例文和采购需求条数后确认恢复。\r\n4. index.html 是网页程序副本；qr.svg 是二维码。本地打开 HTML 可能限制存储，建议从网址恢复使用。\r\n5. 已配置云端时，恢复后会在本机保存并等待云端确认；出现冲突时请先备份再选版本。不要把 backup.json 上传到公开仓库。\r\n6. 到期日历需另行下载并导入设备日历；浏览器通知权限不能随数据迁移。\r\n';
+       let instructions='提效工作台完整迁移包\r\n\r\n1. 在新电脑打开 https://ranran1001.github.io/admin-workbench/ 。\r\n2. 点击“导入与导出”，选择压缩包内的 backup.json。\r\n3. 预览四类原有台账、例文和采购需求条数后确认恢复。\r\n4. index.html 是网页程序副本；qr.svg 是二维码。本地打开 HTML 可能限制存储，建议从网址恢复使用。\r\n5. 已配置云端时，恢复后会在本机保存并等待云端确认；出现冲突时请先备份再选版本。不要把 backup.json 上传到公开仓库。\r\n6. 到期日历需另行下载并导入设备日历；浏览器通知权限不能随数据迁移。\r\n';
        let files=[['index.html',html],['backup.json',backupText()],['README.txt',instructions]];
        try{let q=await fetch(new URL('qr.svg',location.href),{cache:'no-store'});if(q.ok)files.push(['qr.svg',await q.text()])}catch{}
-       downloadBlob(zipFiles(files),'行政工作台-完整迁移包-'+day()+'.zip');toast('完整迁移包已下载')
+       downloadBlob(zipFiles(files),'提效工作台-完整迁移包-'+day()+'.zip');toast('完整迁移包已下载')
      }catch{toast('打包失败，请先单独下载数据 JSON')}finally{button.disabled=false}
    };
    let pendingRestore=null;
    function validBackup(x){return x&&x.format==='admin-workbench-backup'&&[1,2,3].includes(x.version)&&x.data&&typeof x.data==='object'&&['tasks','contracts','stock','guides'].every(k=>Array.isArray(x.data[k])&&x.data[k].length<=100000&&x.data[k].every(v=>v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.id==='string'&&v.id.length>0))&&(x.version===1||Array.isArray(x.data.writingSamples)&&x.data.writingSamples.length<=10000&&x.data.writingSamples.every(v=>v&&typeof v.id==='string'&&typeof v.body==='string'))&&(x.version<3||Array.isArray(x.data.procurements)&&x.data.procurements.length<=10000&&x.data.procurements.every(v=>v&&typeof v.id==='string'&&typeof v.name==='string'&&Array.isArray(v.quotes)&&v.quotes.length<=100))}
    $('restoreFile').onchange=()=>{pendingRestore=null;$('restorePreview').replaceChildren()};
    $('previewRestore').onclick=async()=>{let f=$('restoreFile').files[0];if(!f)return toast('请先选择备份 JSON 文件');if(f.size>20e6)return toast('备份文件不能超过 20 MB');
-     try{let x=JSON.parse(await f.text());if(!validBackup(x))return toast('文件不是兼容的行政工作台完整备份');if(x.version===1)x.data.writingSamples=writingExamples();if(x.version<3)x.data.procurements=[];pendingRestore=x;
+     try{let x=JSON.parse(await f.text());if(!validBackup(x))return toast('文件不是兼容的提效工作台完整备份');if(x.version===1)x.data.writingSamples=writingExamples();if(x.version<3)x.data.procurements=[];pendingRestore=x;
        let labels={tasks:'待办',contracts:'合同',stock:'用品流水',guides:'流程提示',writingSamples:'例文',procurements:'采购需求'};
        $('restorePreview').innerHTML='<div class="note">备份时间：'+safe(x.exportedAt||'未知')+'<br>'+Object.keys(labels).map(k=>labels[k]+' '+x.data[k].length+' 条').join(' · ')+'<br>恢复将替换当前浏览器的四类台账、例文库及采购记录。</div><button class="primary" id="confirmRestore">确认恢复此备份</button>'
      }catch{toast('无法读取备份 JSON 文件')}
@@ -586,7 +586,7 @@ let pending=null;
   }
    const validCloudData=data=>data&&['tasks','contracts','stock','guides','writingSamples'].every(k=>Array.isArray(data[k]))&&(!('procurements' in data)||Array.isArray(data.procurements));
    function cloudCounts(data){return data?'待办 '+data.tasks?.length+'、合同 '+data.contracts?.length+'、用品 '+data.stock?.length+'、流程 '+data.guides?.length+'、例文 '+data.writingSamples?.length+'、采购 '+(data.procurements?.length||0):'云端暂无记录'}
-   function cloudBackup(data,label){downloadBlob(new Blob([JSON.stringify({format:'admin-workbench-backup',version:3,exportedAt:new Date().toISOString(),data:{...data,procurements:data.procurements||[]}},null,2)],{type:'application/json'}),'行政工作台-'+label+'-'+day()+'.json')}
+   function cloudBackup(data,label){downloadBlob(new Blob([JSON.stringify({format:'admin-workbench-backup',version:3,exportedAt:new Date().toISOString(),data:{...data,procurements:data.procurements||[]}},null,2)],{type:'application/json'}),'提效工作台-'+label+'-'+day()+'.json')}
   function applyCloud(row){
     if(!validCloudData(row.data)){syncState('云端数据格式不兼容，请先保留本机备份');return false}
      row={...row,data:{...row.data,procurements:row.data.procurements||[]}};
