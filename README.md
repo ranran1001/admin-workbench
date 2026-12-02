@@ -1,6 +1,6 @@
-# 行政工作台
+# 提效工作台
 
-网页：[打开行政工作台](https://ranran1001.github.io/admin-workbench/) · [二维码](https://ranran1001.github.io/admin-workbench/qr.svg)
+网页：[打开提效工作台](https://ranran1001.github.io/admin-workbench/) · [二维码](https://ranran1001.github.io/admin-workbench/qr.svg)
 
 手机和电脑均可打开网页。页面包含今日总览、随手记事与待办、合同节点、用品台账、采购比价、流程提示、公文起草、到期通知、CSV／.xlsx 导入和 CSV 导出。默认记录先保存在**当前设备当前浏览器**的 localStorage 中。
 
