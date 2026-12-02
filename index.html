@@ -813,7 +813,7 @@ let pending=null;
   }
   $('hubDocuments').addEventListener('click',e=>{let el=e.target.closest('[data-hub-delete]');if(!el)return;let doc=db.documents.find(x=>x.id===el.dataset.hubDelete);if(!doc||!confirm('删除这份已整理的文档资料？'))return;db.documents=db.documents.filter(x=>x!==doc);persist();render();hubStatus('资料已删除')});
   function hubExportRecords(){
-    if($('hubExportSet').value==='documents')return db.documents.map(d=>({文件名:d.name,格式:d.type,导入日期:d.added,提取文字:d.text}));
+    if($('hubExportSet').value==='documents')return db.documents.flatMap(d=>Array.from({length:Math.max(1,Math.ceil(d.text.length/30000))},(_,i)=>({文件名:d.name,格式:d.type,导入日期:d.added,段号:i+1,提取文字:d.text.slice(i*30000,(i+1)*30000)})));
     return db.contracts.map(c=>({
       档案序号:c.archiveNo||'',合同编号:c.id,合同名称:c.name,合同类型:c.type||'',合同相对方:c.party||'',合同金额:c.amount||'',签署日期:c.signed||'',生效日期:c.effective||'',到期日期:c.due||'',提前提醒天数:c.days??'',跟进人:c.owner||'',存放位置:c.location||'',备注类型:c.remarkType||'',备注:c.remark||'',跟进事项:c.next||'',处理状态:c.done?'已处理':'跟进中',来源文件:c.sourceName||'',来源工作表:c.sourceSheet||'',
       ...Object.fromEntries(Object.entries(c.sourceFields||{}).map(([k,v])=>['原表｜'+k,v]))
