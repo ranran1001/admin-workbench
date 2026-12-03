@@ -1,6 +1,6 @@
 // Supabase Edge Function named draft-document. Set DEEPSEEK_API_KEY and
 // ALLOWED_EMAIL under Edge Functions > Secrets. Never paste secrets into GitHub.
-const origin = "https://ranran1001.github.io";
+const origin = "https://tixiao-private-workbench.wittyokapi128.chatgpt.site";
 const headers = {
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
